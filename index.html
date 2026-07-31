@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>お店ガイド</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <h1>お店ガイド</h1>
+        <p class="site-header__lead">
+          お店を検索・登録・コメントできるサンプルサイトです。
+          登録データはメモリ上のみで、ページを再読み込みすると消えます。
+        </p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main class="main">
+        <section class="card search-section" aria-labelledby="search-title">
+          <header class="section-header section-header--toolbar">
+            <div>
+              <h2 id="search-title">お店を検索</h2>
+              <p>店名・ジャンル・エリアで検索できます。一覧から選ぶと詳細がモーダルで開きます。</p>
+            </div>
+            <button type="button" id="open-register-modal" class="button-secondary">
+              お店を登録
+            </button>
+          </header>
+
+          <form id="search-form" class="demo-form demo-form--inline">
+            <label for="search-input">検索キーワード</label>
+            <div class="inline-fields">
+              <input
+                id="search-input"
+                type="search"
+                placeholder="例: ラーメン、定食、今泉"
+                autocomplete="off"
+              />
+              <button type="submit">検索</button>
+            </div>
+          </form>
+
+          <p id="search-summary" class="search-summary" aria-live="polite">
+            お店を表示しています
+          </p>
+
+          <ul id="result-list" class="result-list" aria-label="検索結果"></ul>
+
+          <p class="note">
+            URL を直接編集して試す例:
+            <code>?q=&lt;img src=x onerror=alert('search-xss')&gt;</code>
+          </p>
+        </section>
+      </main>
+
+      <aside class="sidebar card card--hint" aria-label="ハンズオンのヒント">
+        <h2>XSS ハンズオンの進め方</h2>
+        <ol class="handson-steps">
+          <li>脆弱な実装を動かす</li>
+          <li>問題を確認する</li>
+          <li>原因コードを読む</li>
+          <li>修正する</li>
+          <li>同じ操作で再確認する</li>
+        </ol>
+
+        <h3>1. 検索機能の XSS</h3>
+        <p>対象: <code>src/search.js</code></p>
+        <ul class="payload-list">
+          <li><code>ラーメン</code> — 通常の検索</li>
+          <li><code>&lt;img src=x onerror=alert('search-xss')&gt;</code></li>
+        </ul>
+        <p><code>innerHTML</code> でキーワードを表示している箇所を <code>textContent</code> に直します。</p>
+
+        <h3>2. コメント機能の XSS</h3>
+        <p>対象: <code>src/comments.js</code></p>
+        <ul class="payload-list">
+          <li><code>&lt;b&gt;おいしかった&lt;/b&gt;</code></li>
+          <li><code>&lt;img src=x onerror=alert('comment-xss')&gt;</code></li>
+        </ul>
+        <p>コメント投稿・再表示の <code>innerHTML</code> を DOM API + <code>textContent</code> に直します。</p>
+
+        <h3>お店登録について</h3>
+        <p class="note">
+          登録はメモリ上のみです。コメントも再読み込みで消えます。
+          登録フォーム自体に XSS 脆弱性は含めていません。
+        </p>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <p>
+        本教材は学習目的のローカル環境向けです。店舗データは架空のサンプルです。
+      </p>
+    </footer>
+
+    <div id="register-modal" class="modal" hidden>
+      <div class="modal__backdrop" data-modal-close="register-modal"></div>
+      <div
+        class="modal__dialog card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="register-title"
+      >
+        <header class="modal__header">
+          <h2 id="register-title">お店を登録</h2>
+          <button
+            type="button"
+            class="modal__close"
+            data-modal-close="register-modal"
+            aria-label="閉じる"
+          >
+            ×
+          </button>
+        </header>
+        <p class="modal__lead">だれでも新しいお店を追加できます（再読み込みで消えます）。</p>
+
+        <form id="register-form" class="demo-form">
+          <label for="register-name">店名</label>
+          <input id="register-name" type="text" placeholder="例: 天神ランチ亭" autocomplete="off" required />
+
+          <div class="form-grid">
+            <div>
+              <label for="register-genre">ジャンル</label>
+              <input id="register-genre" type="text" placeholder="例: 定食" autocomplete="off" required />
+            </div>
+            <div>
+              <label for="register-area">エリア</label>
+              <input id="register-area" type="text" value="天神" placeholder="例: 天神2丁目" autocomplete="off" required />
+            </div>
+            <div>
+              <label for="register-price">昼の価格（円）</label>
+              <input id="register-price" type="number" min="1" step="10" placeholder="800" required />
+            </div>
+          </div>
+
+          <label for="register-description">ひとこと</label>
+          <textarea
+            id="register-description"
+            rows="2"
+            placeholder="例: 日替わり定食がおすすめ"
+            required
+          ></textarea>
+
+          <label for="register-nickname">登録者名（任意）</label>
+          <input id="register-nickname" type="text" placeholder="例: ランチ好き" autocomplete="off" />
+
+          <button type="submit">登録する</button>
+        </form>
+
+        <p id="register-message" class="register-message" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div id="detail-modal" class="modal" hidden>
+      <div class="modal__backdrop" data-modal-close="detail-modal"></div>
+      <div
+        class="modal__dialog card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detail-title"
+      >
+        <header class="modal__header">
+          <div class="detail-header">
+            <h2 id="detail-title" class="detail-title"></h2>
+            <span id="detail-badge" class="detail-badge" hidden></span>
+          </div>
+          <button
+            type="button"
+            class="modal__close"
+            data-modal-close="detail-modal"
+            aria-label="閉じる"
+          >
+            ×
+          </button>
+        </header>
+
+        <p id="detail-meta" class="detail-meta"></p>
+        <p id="detail-description" class="detail-description"></p>
+
+        <div class="comment-section">
+          <h3>このお店へのコメント</h3>
+          <form id="comment-form" class="demo-form">
+            <label for="comment-author">名前（任意）</label>
+            <input id="comment-author" type="text" placeholder="例: 太郎" autocomplete="off" />
+            <label for="comment-body">コメント</label>
+            <textarea
+              id="comment-body"
+              rows="3"
+              placeholder="ランチの感想を書いてください"
+            ></textarea>
+            <button type="submit">投稿</button>
+          </form>
+
+          <p id="comment-placeholder" class="comment-placeholder">
+            まだコメントはありません。最初のコメントを投稿してみましょう。
+          </p>
+          <ul id="comment-list" class="comment-list" aria-live="polite"></ul>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      if (location.protocol === "file:") {
+        document.body.insertAdjacentHTML(
+          "afterbegin",
+          '<div class="file-protocol-warning" role="alert">' +
+            "<strong>file:// では動きません。</strong> " +
+            "ES Modules の制限により、HTML を直接開くと JavaScript が読み込めません。" +
+            "<br>ターミナルでプロジェクト直下から <code>./start.sh</code> を実行し、" +
+            "表示された <code>http://localhost:8080</code> をブラウザで開いてください。" +
+            "</div>"
+        );
+      } else {
+        var appScript = document.createElement("script");
+        appScript.type = "module";
+        appScript.src = "src/app.js";
+        document.body.appendChild(appScript);
+      }
+    </script>
+  </body>
+</html>
