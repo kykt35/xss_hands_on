@@ -9,7 +9,21 @@
   <body>
     <header class="site-header">
       <div class="site-header__inner">
-        <h1>お店ガイド</h1>
+        <div class="site-header__top">
+          <h1><a href="index.html">お店ガイド</a></h1>
+          <nav class="site-nav" aria-label="主要ナビゲーション">
+            <span id="site-auth-user" class="site-auth-user" hidden></span>
+            <a id="site-login-link" class="button-secondary" href="login.html">ログイン</a>
+            <button
+              type="button"
+              id="site-logout-button"
+              class="button-secondary"
+              hidden
+            >
+              ログアウト
+            </button>
+          </nav>
+        </div>
         <p class="site-header__lead">
           お店を検索・登録・コメントできるサンプルサイトです。
           登録データはメモリ上のみで、ページを再読み込みすると消えます。
@@ -56,37 +70,107 @@
         </section>
       </main>
 
-      <aside class="sidebar card card--hint" aria-label="ハンズオンのヒント">
-        <h2>XSS ハンズオンの進め方</h2>
-        <ol class="handson-steps">
-          <li>脆弱な実装を動かす</li>
-          <li>問題を確認する</li>
-          <li>原因コードを読む</li>
-          <li>修正する</li>
-          <li>同じ操作で再確認する</li>
-        </ol>
+      <aside class="sidebar" aria-label="ハンズオンのヒント">
+        <section class="card auth-card" aria-labelledby="auth-title">
+          <header class="auth-card__header">
+            <div>
+              <h2 id="auth-title">ログイン体験</h2>
+              <p id="auth-cookie-mode" class="auth-card__mode">
+                Cookie: tenjin_session_id
+              </p>
+            </div>
+            <span class="auth-card__badge">Session</span>
+          </header>
 
-        <h3>1. 検索機能の XSS</h3>
-        <p>対象: <code>src/search.js</code></p>
-        <ul class="payload-list">
-          <li><code>ラーメン</code> — 通常の検索</li>
-          <li><code>&lt;img src=x onerror=alert('search-xss')&gt;</code></li>
-        </ul>
-        <p><code>innerHTML</code> でキーワードを表示している箇所を <code>textContent</code> に直します。</p>
+          <div id="auth-guest-panel" class="auth-guest-panel">
+            <p>
+              Cookie + Session方式を確認できます。
+            </p>
+            <a class="button-secondary auth-login-link" href="login.html">ログインページへ</a>
+          </div>
 
-        <h3>2. コメント機能の XSS</h3>
-        <p>対象: <code>src/comments.js</code></p>
-        <ul class="payload-list">
-          <li><code>&lt;b&gt;おいしかった&lt;/b&gt;</code></li>
-          <li><code>&lt;img src=x onerror=alert('comment-xss')&gt;</code></li>
-        </ul>
-        <p>コメント投稿・再表示の <code>innerHTML</code> を DOM API + <code>textContent</code> に直します。</p>
+          <div id="auth-user-panel" class="auth-user-panel" hidden>
+            <dl class="auth-profile">
+              <div>
+                <dt>ユーザー</dt>
+                <dd id="auth-user-name"></dd>
+              </div>
+              <div>
+                <dt>メール</dt>
+                <dd id="auth-user-email"></dd>
+              </div>
+              <div>
+                <dt>ロール</dt>
+                <dd id="auth-user-role"></dd>
+              </div>
+            </dl>
 
-        <h3>お店登録について</h3>
-        <p class="note">
-          登録はメモリ上のみです。コメントも再読み込みで消えます。
-          登録フォーム自体に XSS 脆弱性は含めていません。
-        </p>
+            <div class="auth-account">
+              <h3>保護情報</h3>
+              <dl>
+                <div>
+                  <dt>会員番号</dt>
+                  <dd id="auth-member-id"></dd>
+                </div>
+                <div>
+                  <dt>お気に入り</dt>
+                  <dd id="auth-favorite-shop"></dd>
+                </div>
+                <div>
+                  <dt>メモ</dt>
+                  <dd id="auth-saved-memo"></dd>
+                </div>
+                <div>
+                  <dt>ポイント</dt>
+                  <dd id="auth-points"></dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <p id="auth-message" class="auth-message" aria-live="polite"></p>
+
+          <div class="auth-sample-accounts">
+            <h3>サンプルアカウント</h3>
+            <p><code>alice@example.test</code> / <code>password</code></p>
+            <p><code>bob@example.test</code> / <code>password</code></p>
+          </div>
+        </section>
+
+        <section class="card card--hint" aria-labelledby="handson-title">
+          <h2 id="handson-title">XSS ハンズオンの進め方</h2>
+          <ol class="handson-steps">
+            <li>脆弱な実装を動かす</li>
+            <li>問題を確認する</li>
+            <li>原因コードを読む</li>
+            <li>修正する</li>
+            <li>同じ操作で再確認する</li>
+          </ol>
+
+          <h3>1. 検索機能の XSS</h3>
+          <p>対象: <code>src/search.js</code></p>
+          <ul class="payload-list">
+            <li><code>ラーメン</code> — 通常の検索</li>
+            <li><code>&lt;img src=x onerror=alert('search-xss')&gt;</code></li>
+            <li><code>&lt;img src=x onerror="alert(document.cookie)"&gt;</code></li>
+          </ul>
+          <p><code>innerHTML</code> でキーワードを表示している箇所を <code>textContent</code> に直します。</p>
+
+          <h3>2. コメント機能の XSS</h3>
+          <p>対象: <code>src/comments.js</code></p>
+          <ul class="payload-list">
+            <li><code>&lt;b&gt;おいしかった&lt;/b&gt;</code></li>
+            <li><code>&lt;img src=x onerror=alert('comment-xss')&gt;</code></li>
+            <li><code>&lt;img src=x onerror="alert(document.cookie)"&gt;</code></li>
+          </ul>
+          <p>コメント投稿・再表示の <code>innerHTML</code> を DOM API + <code>textContent</code> に直します。</p>
+
+          <h3>お店登録について</h3>
+          <p class="note">
+            登録はメモリ上のみです。コメントも再読み込みで消えます。
+            登録フォーム自体に XSS 脆弱性は含めていません。
+          </p>
+        </section>
       </aside>
     </div>
 

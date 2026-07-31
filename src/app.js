@@ -1,4 +1,5 @@
 import { findRestaurantById, formatPrice } from "./data/restaurants.js";
+import { initAuth } from "./auth.js";
 import { initComments } from "./comments.js";
 import { closeModal, initModals, openModal } from "./modal.js";
 import { initRegister } from "./register.js";
@@ -49,6 +50,7 @@ if (window.__tenjinLunchGuideInitialized) {
 
   comments = initComments();
   initModals();
+  initAuth();
 
   const openRegisterButton = document.getElementById("open-register-modal");
   openRegisterButton?.addEventListener("click", () => {

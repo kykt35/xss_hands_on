@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ログイン | お店ガイド</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <div class="site-header__top">
+          <h1><a href="index.html">お店ガイド</a></h1>
+          <nav class="site-nav" aria-label="主要ナビゲーション">
+            <a class="site-nav__link" href="index.html">検索へ戻る</a>
+            <span id="site-auth-user" class="site-auth-user" hidden></span>
+            <a id="site-login-link" class="button-secondary" href="login.html">ログイン</a>
+            <button
+              type="button"
+              id="site-logout-button"
+              class="button-secondary"
+              hidden
+            >
+              ログアウト
+            </button>
+          </nav>
+        </div>
+        <p class="site-header__lead">
+          学習用アカウントでログインし、Cookie + Session方式の挙動を確認します。
+        </p>
+      </div>
+    </header>
+
+    <main class="login-layout">
+      <section id="login-form-panel" class="card login-card" aria-labelledby="login-title">
+        <header class="section-header">
+          <h2 id="login-title">ログイン</h2>
+          <p>サンプルアカウントでログインできます。</p>
+        </header>
+
+        <form id="login-form" class="demo-form login-form">
+          <label for="login-email">メールアドレス</label>
+          <input
+            id="login-email"
+            type="email"
+            value="alice@example.test"
+            autocomplete="username"
+            required
+          />
+
+          <label for="login-password">パスワード</label>
+          <input
+            id="login-password"
+            type="password"
+            value="password"
+            autocomplete="current-password"
+            required
+          />
+
+          <button type="submit">ログイン</button>
+        </form>
+
+        <div class="auth-sample-accounts login-sample-accounts">
+          <h3>サンプルアカウント</h3>
+          <p><code>alice@example.test</code> / <code>password</code></p>
+          <p><code>bob@example.test</code> / <code>password</code></p>
+        </div>
+      </section>
+
+      <section
+        id="login-authenticated-panel"
+        class="card login-card"
+        aria-labelledby="login-authenticated-title"
+        hidden
+      >
+        <header class="section-header">
+          <h2 id="login-authenticated-title">ログイン中</h2>
+          <p id="login-authenticated-user"></p>
+        </header>
+        <a class="button-secondary" href="index.html">検索へ戻る</a>
+      </section>
+
+      <p id="login-cookie-mode" class="auth-card__mode login-cookie-mode">
+        Cookie: tenjin_session_id
+      </p>
+      <p id="login-message" class="auth-message login-message" aria-live="polite"></p>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        本教材は学習目的のローカル環境向けです。店舗データとアカウントは架空のサンプルです。
+      </p>
+    </footer>
+
+    <script>
+      if (location.protocol === "file:") {
+        document.body.insertAdjacentHTML(
+          "afterbegin",
+          '<div class="file-protocol-warning" role="alert">' +
+            "<strong>file:// では動きません。</strong> " +
+            "ターミナルでプロジェクト直下から <code>./start.sh</code> または " +
+            "<code>node server.mjs 8080</code> を実行し、" +
+            "表示された <code>http://localhost:8080/login.html</code> をブラウザで開いてください。" +
+            "</div>"
+        );
+      } else {
+        var appScript = document.createElement("script");
+        appScript.type = "module";
+        appScript.src = "src/login.js";
+        document.body.appendChild(appScript);
+      }
+    </script>
+  </body>
+</html>
